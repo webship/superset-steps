@@ -50,19 +50,31 @@ When(/^(?:I|we) connect the PostgreSQL database "([^"]+)" with:$/, async functio
   // its last answer is in and quiet for a moment. A Connect pressed while a check is out does nothing, so a Connect
   // that sends nothing is pressed again once the check has settled. The password field is emptied before the step
   // fails, so that no failure's capture of the page holds it.
+  // Its checks may answer out of order, so the one that counts is the answer to the check sent last.
   const checks = [];
-  const listen = (r) => { if (/\/api\/v1\/database\/validate_parameters\/?$/.test(new URL(r.url()).pathname)) checks.push({ at: Date.now(), status: r.status() }); };
+  const isCheck = (r) => /\/api\/v1\/database\/validate_parameters\/?$/.test(new URL(r.url()).pathname);
+  const sent = (r) => { if (isCheck(r)) checks.push({ request: r, at: Date.now(), status: null }); };
+  const listen = (r) => { if (!isCheck(r)) return; const c = checks.find((x) => x.request === r.request()); if (c) { c.status = r.status(); c.at = Date.now(); } };
   const settle = async () => {
+    let nudged = false;
     const deadline = Date.now() + h.WAIT.page;
     while (Date.now() < deadline) {
       const last = checks[checks.length - 1];
-      if (last && Date.now() - last.at > h.WAIT.quiet && last.status === 200) return true;
-      if (last && last.status >= 400 && Date.now() - last.at > 3 * h.WAIT.quiet) return false;
+      const pending = checks.some((c) => c.status === null);
+      const quiet = last && !pending && Date.now() - Math.max(...checks.map((c) => c.at)) > h.WAIT.quiet;
+      if (quiet && last.status === 200) return true;
+      if (quiet && last.status >= 400 && Date.now() - last.at > 3 * h.WAIT.quiet) {
+        if (nudged) return false;
+        // One more check, of the form as it is now: the focus leaves its last field.
+        nudged = true;
+        await page.keyboard.press('Tab').catch(() => {});
+      }
       await h.pause(100);
     }
     return false;
   };
   const passwordField = dialog.locator('input[name="password"]');
+  page.on('request', sent);
   page.on('response', listen);
   let answer = null;
   try {
@@ -91,6 +103,7 @@ When(/^(?:I|we) connect the PostgreSQL database "([^"]+)" with:$/, async functio
     await passwordField.fill('', { timeout: 2000 }).catch(() => {});
     throw e;
   } finally {
+    page.off('request', sent);
     page.off('response', listen);
   }
   await dialog.getByText(/database connected/i).first().waitFor({ timeout: h.WAIT.dialog }).catch(() => {});
