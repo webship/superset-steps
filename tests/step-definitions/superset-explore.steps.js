@@ -85,12 +85,17 @@ When(/^(?:I|we) set the chart's "([^"]+)" to "([^"]+)"$/, async function (label,
   if (!(await shownPanel().getByRole('combobox').first().waitFor({ timeout: h.WAIT.dialog }).then(() => true).catch(() => false))) {
     throw failure(page, `The popover of "${label}" shows nothing to choose.`, { hint: 'A control of another kind (a number, a checkbox) is not set by this step.' });
   }
+  // Its tabs, once drawn (they come a moment after the comboboxes).
+  await popover.getByRole('tab').first().waitFor({ timeout: h.WAIT.dialog }).catch(() => {});
   const tabs = (await popover.getByRole('tab').allInnerTexts().catch(() => [])).map((t) => t.trim());
   const aggregate = String(value).match(/^\s*(SUM|AVG|MIN|MAX|COUNT|COUNT_DISTINCT)\(\s*([^()*]+?)\s*\)\s*$/i);
   if (aggregate) {
     // An aggregate of a column: the metric's Simple tab, its column then its aggregate.
-    if (!tabs.includes('Simple')) throw failure(page, `The control "${label}" takes no aggregate.`, { hint: 'An aggregate ("SUM(price_cents)") is for a metric\'s control.' });
-    await popover.getByRole('tab', { name: 'Simple', exact: true }).click();
+    const simple = popover.getByRole('tab', { name: 'Simple', exact: true });
+    if (!(await simple.waitFor({ timeout: h.WAIT.dialog }).then(() => true).catch(() => false))) {
+      throw failure(page, `The control "${label}" takes no aggregate.`, { hint: 'An aggregate ("SUM(price_cents)") is for a metric\'s control.' });
+    }
+    await simple.click();
     await h.pause(200);
     const boxes = await shownPanel().getByRole('combobox').all();
     if (boxes.length < 2) throw failure(page, `The Simple tab of "${label}" has no column and aggregate to choose.`, { hint: 'An aggregate ("SUM(price_cents)") is for a metric\'s control.' });
