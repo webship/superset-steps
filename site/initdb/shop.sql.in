@@ -1,0 +1,57 @@
+-- The "Webship shop" data of the pack's test sites: the orders of a small shop, in three regions, with sums a scenario
+-- can read (north 12 orders, south 8, east 5; 25 in all). Loaded by Postgres at its first start.
+CREATE TABLE orders (
+  id serial PRIMARY KEY,
+  ordered_on date NOT NULL,
+  region text NOT NULL,
+  product text NOT NULL,
+  quantity integer NOT NULL,
+  price_cents integer NOT NULL
+);
+
+INSERT INTO orders (ordered_on, region, product, quantity, price_cents) VALUES
+  ('2026-11-01', 'north', 'Notebook', 2, 450),
+  ('2026-11-01', 'north', 'Pencil', 5, 120),
+  ('2026-11-02', 'north', 'Backpack', 1, 3900),
+  ('2026-11-02', 'north', 'Notebook', 1, 450),
+  ('2026-11-03', 'north', 'Pencil', 10, 120),
+  ('2026-11-03', 'north', 'Notebook', 3, 450),
+  ('2026-11-04', 'north', 'Backpack', 2, 3900),
+  ('2026-11-04', 'north', 'Pencil', 4, 120),
+  ('2026-11-05', 'north', 'Notebook', 2, 450),
+  ('2026-11-05', 'north', 'Backpack', 1, 3900),
+  ('2026-11-06', 'north', 'Pencil', 6, 120),
+  ('2026-11-06', 'north', 'Notebook', 1, 450),
+  ('2026-11-01', 'south', 'Backpack', 1, 3900),
+  ('2026-11-02', 'south', 'Notebook', 4, 450),
+  ('2026-11-03', 'south', 'Pencil', 8, 120),
+  ('2026-11-03', 'south', 'Notebook', 2, 450),
+  ('2026-11-04', 'south', 'Pencil', 3, 120),
+  ('2026-11-05', 'south', 'Backpack', 1, 3900),
+  ('2026-11-06', 'south', 'Notebook', 1, 450),
+  ('2026-11-06', 'south', 'Pencil', 2, 120),
+  ('2026-11-02', 'east', 'Notebook', 1, 450),
+  ('2026-11-03', 'east', 'Backpack', 1, 3900),
+  ('2026-11-04', 'east', 'Pencil', 7, 120),
+  ('2026-11-05', 'east', 'Notebook', 2, 450),
+  ('2026-11-06', 'east', 'Pencil', 1, 120);
+
+-- The shop's products, a second table: the suite makes and removes a dataset of its own from it (the chart page picks
+-- a dataset by its table's name, so the suite never makes a second "orders").
+CREATE TABLE products (
+  id serial PRIMARY KEY,
+  name text NOT NULL UNIQUE,
+  category text NOT NULL,
+  price_cents integer NOT NULL
+);
+
+INSERT INTO products (name, category, price_cents) VALUES
+  ('Notebook', 'Paper', 450),
+  ('Pencil', 'Writing', 120),
+  ('Backpack', 'Bags', 3900);
+
+-- The account Superset reads the data with: SELECT only.
+CREATE ROLE superset_reader LOGIN PASSWORD :'reader_password';
+GRANT CONNECT ON DATABASE shop TO superset_reader;
+GRANT USAGE ON SCHEMA public TO superset_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO superset_reader;

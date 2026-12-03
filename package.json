@@ -1,0 +1,75 @@
+{
+  "name": "@webship-js/superset-steps",
+  "version": "2.0.0",
+  "description": "Cucumber step definitions for Apache Superset, a plugin for webship-js (Playwright and Cucumber): steps that sign in, connect a database and make a dataset of a table, make a chart in Explore and read its results, read a dashboard's charts and set its filters, run a query in SQL Lab and read its rows, and read the REST API, by the names and texts a person sees, waiting on the platform's own answers, never on a fixed time.",
+  "main": "tests/step-definitions/superset-support.js",
+  "files": [
+    "tests/step-definitions/",
+    "tests/features/",
+    "site/",
+    "assets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "cucumber-js --config cucumber.js",
+    "test:dry": "cucumber-js --config cucumber.js --dry-run",
+    "test:examples": "node tests/check-examples.js",
+    "test:paths": "node tests/check-paths.js",
+    "test:ignores": "node tests/check-ignores.js",
+    "test:must-fail": "node tests/check-must-fail.js",
+    "test:chromium": "BROWSER=chromium cucumber-js --config cucumber.js",
+    "test:firefox": "BROWSER=firefox cucumber-js --config cucumber.js",
+    "test:webkit": "BROWSER=webkit cucumber-js --config cucumber.js",
+    "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
+    "generate-reports": "generate-reports",
+    "test:fast": "SLOW_MO=0 cucumber-js --config cucumber.js",
+    "site:build": "bash .github/scripts/build-site.sh",
+    "site:remove": "bash .github/scripts/remove-site.sh"
+  },
+  "keywords": [
+    "webship-js",
+    "superset",
+    "apache-superset",
+    "business-intelligence",
+    "data-visualization",
+    "dashboards",
+    "charts",
+    "sql-lab",
+    "echarts",
+    "postgresql",
+    "cucumber",
+    "cucumber-js",
+    "playwright",
+    "bdd",
+    "testing",
+    "e2e",
+    "gherkin"
+  ],
+  "author": "Webship.co",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webship/superset-steps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webship/superset-steps/issues"
+  },
+  "homepage": "https://github.com/webship/superset-steps#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 24.0"
+  },
+  "peerDependencies": {
+    "webship-js": "^2.0.20"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.0",
+    "webship-js": "^2.0.20"
+  },
+  "overrides": {
+    "@cucumber/cucumber": "^12"
+  }
+}
