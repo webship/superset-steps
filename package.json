@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/superset-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for Apache Superset, a plugin for webship-js (Playwright and Cucumber): steps that sign in, connect a database and make a dataset of a table, make a chart in Explore and read its results, read a dashboard's charts and set its filters, run a query in SQL Lab and read its rows, and read the REST API, by the names and texts a person sees, waiting on the platform's own answers, never on a fixed time.",
   "main": "tests/step-definitions/superset-support.js",
   "files": [
