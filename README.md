@@ -1,5 +1,9 @@
 # superset-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/superset-steps) · [GitHub](https://github.com/webship/superset-steps) · [Issues](https://github.com/webship/superset-steps/issues) · [Releases](https://github.com/webship/superset-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/superset-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/superset-steps/2.0.x/assets/logo.svg" alt="Apache Superset logo" width="96"></p>
 
 Cucumber step definitions for Apache Superset, for [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD
@@ -37,7 +41,7 @@ No step phrase names the platform: a scenario reads `Given I am signed in to the
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/superset-steps
+npm install --save-dev webship-js @webship-js/superset-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and name the accounts in its world parameters,
@@ -63,6 +67,8 @@ worldParameters: {
 Copy the console errors a stock Superset's pages log themselves (`IGNORED` in this repository's `cucumber.js`, see
 [The console](#the-console)) into your own `javascript.ignore`, or a scenario in webship-js's `fail` mode fails on
 them.
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-superset`](https://webship.co/docs/webship-workspace/1.0.x/plugins/superset) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-superset#install).
 
 ## Quick start
 
@@ -262,6 +268,18 @@ lines, no request reaches Scarf, and the console logs one line, which the suite 
   webship-js's API steps, and as the placeholder `{{access_token}}`.
 - `Then the data exploration platform's API should list the <database|dataset|chart|dashboard> "<name>"` (or `should
   not list`).
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Superset (the build makes them with its own tools).
+
+| User | Role in Superset | What they can do |
+| --- | --- | --- |
+| `admin` | Admin | Everything, incl. security |
+
+More roles: planned (`analyst`, `viewer`).
+
+Roles as Superset documents them: https://superset.apache.org/docs/security/
 
 ## The accounts
 
